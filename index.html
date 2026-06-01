@@ -12,7 +12,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
 
-  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3">
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3" id="app-header">
     <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
       <div class="flex items-center space-x-2.5">
         <div class="bg-blue-600 text-white p-2.5 rounded-xl font-black text-lg shadow-md">WQ</div>
@@ -27,7 +27,7 @@
 
   <main class="flex-1 max-w-5xl w-full mx-auto p-4 space-y-6">
 
-    <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm max-w-sm">
+    <div id="tab-selector-container" class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm max-w-sm">
       <button onclick="switchTab('entry')" id="tab-entry" class="py-2 rounded-xl text-xs font-black transition-all bg-emerald-600 text-white shadow-sm">Data Entry</button>
       <button onclick="switchTab('history')" id="tab-history" class="py-2 rounded-xl text-xs font-black transition-all text-slate-500 hover:text-slate-800">Manager Dashboard</button>
     </div>
@@ -86,19 +86,25 @@
       <div id="manager-table-display" class="hidden bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
         <div class="flex justify-between items-center border-b pb-3">
           <div>
-            <h3 class="text-base font-black text-slate-900">Shared Averages Registry</h3>
-            <p id="history-status" class="text-xs text-emerald-600 font-bold">Live Master Database Synced ✓</p>
+            <h3 class="text-lg font-black text-slate-900">수질 종합 기록부</h3>
+            <p id="history-status" class="text-xs text-emerald-600 font-bold">실시간 마스터 데이터베이스 연동됨 ✓ <span class="text-slate-400 block font-medium mt-0.5">Live Master Database Synced ✓</span></p>
           </div>
-          <button onclick="fetchCloudLogs()" class="text-xs text-blue-600 font-bold bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100 hover:bg-blue-100 transition-all">🔄 Refresh Cloud</button>
+          <button onclick="fetchCloudLogs()" class="text-xs sm:text-sm font-bold text-blue-600 bg-blue-50 px-4 py-2 rounded-xl border border-blue-100 hover:bg-blue-100 transition-all">🔄 새로고침 <span class="text-[10px] block font-normal text-blue-400">Refresh Cloud</span></button>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl shadow-inner">
           <table class="w-full text-left border-collapse min-w-[650px]">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-black text-slate-400 uppercase tracking-wider">
-                <th class="px-4 py-2.5">Date</th><th class="px-2 py-2.5">Shift</th><th class="px-2 py-2.5">Zone/Section</th><th class="px-2 py-2.5 text-center">Avg DO (mg/L)</th><th class="px-2 py-2.5 text-center">Avg Temp (°C)</th><th class="px-2 py-2.5 text-center">Avg Salinity (ppt)</th><th class="px-2 py-2.5 text-center">Avg pH</th>
+            <thead class="bg-slate-100 border-b-2 border-slate-200 text-[13px] font-black text-slate-800 uppercase">
+              <tr>
+                <th class="px-4 py-3 border-r border-slate-200">날짜 <span class="text-[11px] font-bold text-slate-500 block normal-case tracking-normal">DATE</span></th>
+                <th class="px-2 py-3">교대 <span class="text-[11px] font-bold text-slate-500 block normal-case tracking-normal">SHIFT</span></th>
+                <th class="px-2 py-3 border-r border-slate-200">구역 / 섹션 <span class="text-[11px] font-bold text-slate-500 block normal-case tracking-normal">ZONE / SECTION</span></th>
+                <th class="px-2 py-3 text-center bg-teal-50 text-slate-900 border-x border-slate-200">평균 DO <span class="text-[11px] font-bold text-teal-700 block normal-case tracking-normal">AVG DO (mg/L)</span></th>
+                <th class="px-2 py-3 text-center bg-amber-50 text-slate-900 border-r border-slate-200">평균 수온 <span class="text-[11px] font-bold text-amber-700 block normal-case tracking-normal">AVG TEMP (°C)</span></th>
+                <th class="px-2 py-3 text-center bg-blue-50 text-slate-900 border-r border-slate-200">평균 염도 <span class="text-[11px] font-bold text-blue-700 block normal-case tracking-normal">AVG SALINITY (ppt)</span></th>
+                <th class="px-2 py-3 text-center bg-slate-50 text-slate-900">평균 pH <span class="text-[11px] font-bold text-slate-600 block normal-case tracking-normal">AVG pH</span></th>
               </tr>
             </thead>
-            <tbody id="history-rows-container" class="text-xs text-slate-700"></tbody>
+            <tbody id="history-rows-container" class="text-sm text-slate-700 font-bold bg-white"></tbody>
           </table>
         </div>
       </div>
@@ -127,6 +133,7 @@
         document.getElementById('script-url-input').value = localStorage.getItem('wq_script_url');
       }
       renderActiveTables();
+      runMasterHubTunnel(); // Added initialization capture rule here
     };
 
     function saveScriptUrl() { localStorage.setItem('wq_script_url', document.getElementById('script-url-input').value.trim()); }
@@ -256,24 +263,31 @@
           alert(data.error);
           return;
         }
-        document.getElementById('manager-auth-barrier').classList.add('hidden');
-        document.getElementById('manager-table-display').classList.remove('hidden');
+        document.getElementById('manager-auth-barrier').className = 'hidden';
+        document.getElementById('manager-table-display').className = 'bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4';
         
         const container = document.getElementById('history-rows-container');
         if (data.length === 0) {
           container.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400">Master logs are empty.</td></tr>`;
           return;
         }
-        container.innerHTML = data.map(log => `
-          <tr class="border-b border-slate-150 hover:bg-slate-100/50 odd:bg-slate-50/10">
-            <td class="px-4 py-3 font-semibold text-slate-700">${log.date}</td>
-            <td class="px-2 py-3"><span class="${log.shift === 'AM' ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-blue-700 bg-blue-50 border-blue-200'} border px-2 py-0.5 rounded text-[10px] font-bold">${log.shift}</span></td>
-            <td class="px-2 py-3 font-bold uppercase text-slate-600 text-[11px]">${log.section} Section</td>
-            <td class="px-2 py-3 text-center font-bold text-slate-900">${log.do}</td>
-            <td class="px-2 py-3 text-center font-bold text-slate-900">${log.temp}</td>
-            <td class="px-2 py-3 text-center font-bold text-slate-900">${log.salinity}</td>
-            <td class="px-2 py-3 text-center font-bold text-slate-900">${log.ph}</td>
-          </tr>`).join('');
+        container.innerHTML = data.map(log => {
+          let krSection = log.section;
+          if(log.section.toLowerCase() === 'front') krSection = '전면부 (Front)';
+          else if(log.section.toLowerCase() === 'middle') krSection = '중간부 (Middle)';
+          else if(log.section.toLowerCase() === 'back') krSection = '후면부 (Back)';
+
+          return `
+          <tr class="border-b border-slate-200 hover:bg-slate-100/50 odd:bg-slate-50/10 text-sm font-bold text-slate-800">
+            <td class="px-4 py-3.5 font-extrabold text-slate-900">${log.date}</td>
+            <td class="px-2 py-3.5"><span class="${log.shift === 'AM' ? 'text-amber-800 bg-amber-50 border-amber-200' : 'text-blue-800 bg-blue-50 border-blue-200'} border px-2.5 py-1 rounded text-xs font-black">${log.shift}</span></td>
+            <td class="px-2 py-3.5 text-slate-700 font-extrabold">${krSection}</td>
+            <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-teal-50/40">${log.do}</td>
+            <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-amber-50/40">${log.temp}</td>
+            <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-blue-50/40">${log.salinity}</td>
+            <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-slate-50/40">${log.ph}</td>
+          </tr>`;
+        }).join('');
       })
       .catch(() => { alert("Error connecting to database. Verify your secret key or password."); });
     }
@@ -285,58 +299,40 @@
       document.getElementById('tab-entry').className = tabId === 'entry' ? 'py-2 rounded-xl text-xs font-black bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-xl text-xs font-black text-slate-500';
       document.getElementById('tab-history').className = tabId === 'history' ? 'py-2 rounded-xl text-xs font-black bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-xl text-xs font-black text-slate-500';
     }
+
     // ==========================================
-        // 📡 MICRO-FRONTEND MASTER HUB UNIVERSAL AGENT
-        // ==========================================
-        const runMasterHubTunnel = () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const targetTabCommand = urlParams.get('targetTab');
-            const masterHubMonth = urlParams.get('month');
+    // 📡 MICRO-FRONTEND MASTER HUB UNIVERSAL AGENT
+    // ==========================================
+    const runMasterHubTunnel = () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetTabCommand = urlParams.get('targetTab');
+        const passPin = urlParams.get('pin') || ''; 
+        
+        const isEmbedded = window.self !== window.top;
+        
+        if (targetTabCommand === 'manager' || targetTabCommand === 'waterquality' || isEmbedded) {
             
-            // Auto-detects if the app is embedded inside your Master Hub frame layout
-            const isEmbedded = window.self !== window.top;
-            
-            if (targetTabCommand === 'manager' || targetTabCommand === 'waterquality' || isEmbedded) {
-                
-                // 1. Hide standalone elements
-                if(document.getElementById('app-header')) document.getElementById('app-header').classList.add('hidden');
-                if(document.querySelector('section')) document.querySelector('section').classList.add('hidden'); 
-                if(document.getElementById('nav-frame')) document.getElementById('nav-frame').classList.add('hidden'); 
+            // 1. Route to the history logs panel directly
+            switchTab('history');
 
-                // 2. UNIVERSAL WILDCARD CLEANUP (Hides all entry forms so they can't block the dashboard)
-                document.querySelectorAll('form').forEach(form => form.classList.add('hidden'));
-                document.querySelectorAll('[id^="tab-content-"]').forEach(el => {
-                    if (el.id !== 'tab-content-manager') {
-                        el.classList.add('hidden');
-                    }
-                });
+            // 2. Clear visual noise by hiding tabs and worker form layouts
+            if(document.getElementById('app-header')) document.getElementById('app-header').classList.add('hidden');
+            if(document.getElementById('controls-banner')) document.getElementById('controls-banner').classList.add('hidden');
+            if(document.getElementById('tab-selector-container')) document.getElementById('tab-selector-container').className = 'hidden';
 
-                // 3. Absolute security bypass override
-                if (typeof isLogsUnlocked !== 'undefined') isLogsUnlocked = true;
-                if(document.getElementById('pin-barrier')) document.getElementById('pin-barrier').classList.add('hidden');
-                if(document.getElementById('logs-unlocked-panel')) document.getElementById('logs-unlocked-panel').classList.remove('hidden');
-                if(document.getElementById('tab-content-manager')) document.getElementById('tab-content-manager').classList.remove('hidden');
+            // 3. Absolute security bypass layout override
+            if(document.getElementById('manager-auth-barrier')) document.getElementById('manager-auth-barrier').className = 'hidden';
+            if(document.getElementById('manager-table-display')) document.getElementById('manager-table-display').className = 'bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4';
 
-                // 4. Force look for a native tab switching routine if click operations fail
-                if (typeof switchTab === 'function') {
-                    try { switchTab('manager'); } catch(e) {}
-                }
-
-                // 5. Sync calendar filter upstream from Master Hub
-                const filterEl = document.getElementById('manager-month-filter');
-                if (masterHubMonth && filterEl) {
-                    filterEl.value = masterHubMonth;
-                }
-
-                // 6. Force load database rows instantly
-                if(typeof fetchLatestLogs === 'function') fetchLatestLogs();
+            // 4. Pass passcodes down to native element to ensure verification is fully authenticated
+            if (passPin && document.getElementById('manager-pin-input')) {
+                document.getElementById('manager-pin-input').value = passPin;
             }
-        };
 
-        // Execution triggers to guarantee operation at maximum speed
-        runMasterHubTunnel();
-        window.addEventListener('load', runMasterHubTunnel);
-        document.addEventListener('DOMContentLoaded', runMasterHubTunnel);
-    </script>
+            // 5. Fire core cloud data fetch engine directly
+            fetchCloudLogs();
+        }
+    };
+  </script>
 </body>
 </html>
