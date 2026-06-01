@@ -252,7 +252,7 @@
     }
 
     function fetchCloudLogs() {
-      const url = localStorage.getItem('wq_script_url');
+      const url = localStorage.getItem('wq_script_url') || 'https://script.google.com/macros/s/AKfycbxuDB0-FiL25pbKqNbdM7G8-75jnpl8geGCQ-nDBO-5b_fWsjVncoJ_sJ11gwwlntBXvQ/exec';
       const pin = document.getElementById('manager-pin-input').value.trim();
       if (!url) { alert("Please configure the Webhook URL."); return; }
 
