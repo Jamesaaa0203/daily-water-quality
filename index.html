@@ -116,6 +116,9 @@
   </footer>
 
   <script>
+    // ⚠️ PASTE YOUR ACTUAL GOOGLE EXEC WEBHOOK URL BETWEEN THE SINGLE QUOTES BELOW:
+    const BACKUP_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxuDB0-FiL25pbKqNbdM7G8-75jnpl8geGCQ-nDBO-5b_fWsjVncoJ_sJ11gwwlntBXvQ/exec';
+
     let activeShift = 'AM', activeDay = '1';
     const limits = { do: { min: 5.0 }, temp: { min: 28.0, max: 32.0 }, salinity: { min: 32.0, max: 36.0 }, ph: { min: 8.1, max: 8.5 } };
     
@@ -133,7 +136,7 @@
         document.getElementById('script-url-input').value = localStorage.getItem('wq_script_url');
       }
       renderActiveTables();
-      runMasterHubTunnel(); // Added initialization capture rule here
+      runMasterHubTunnel();
     };
 
     function saveScriptUrl() { localStorage.setItem('wq_script_url', document.getElementById('script-url-input').value.trim()); }
@@ -219,8 +222,8 @@
 
     function submitWaterData(event) {
       event.preventDefault();
-      const url = localStorage.getItem('wq_script_url');
-      if (!url) { alert("Missing Configuration URL."); return; }
+      const url = localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL;
+      if (!url || url === 'YOUR_GOOGLE_EXEC_URL_HERE') { alert("Missing Configuration URL."); return; }
       document.getElementById('submit-btn').disabled = true;
 
       const payload = {
@@ -252,9 +255,9 @@
     }
 
     function fetchCloudLogs() {
-      const url = localStorage.getItem('wq_script_url') || 'https://script.google.com/macros/s/AKfycbxuDB0-FiL25pbKqNbdM7G8-75jnpl8geGCQ-nDBO-5b_fWsjVncoJ_sJ11gwwlntBXvQ/exec';
+      const url = localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL;
       const pin = document.getElementById('manager-pin-input').value.trim();
-      if (!url) { alert("Please configure the Webhook URL."); return; }
+      if (!url || url === 'YOUR_GOOGLE_EXEC_URL_HERE') { alert("Please configure the Webhook URL."); return; }
 
       fetch(url + '?pin=' + encodeURIComponent(pin))
       .then(res => res.json())
