@@ -293,30 +293,40 @@
             const targetTabCommand = urlParams.get('targetTab');
             const masterHubMonth = urlParams.get('month');
 
-            // Automatically triggers if accessed from the Master Executive Hub
             if (targetTabCommand === 'manager' || targetTabCommand === 'waterquality') {
                 
-                // 1. Hide default headers and setup drawers for embed mode
+                // 1. Hide standalone worker elements
                 if(document.getElementById('app-header')) document.getElementById('app-header').classList.add('hidden');
                 if(document.querySelector('section')) document.querySelector('section').classList.add('hidden'); 
                 if(document.getElementById('nav-frame')) document.getElementById('nav-frame').classList.add('hidden'); 
 
-                // 2. Clear out passcodes and unlock the executive view automatically
+                // 2. Bulletproof Virtual Click Engine (Simulates clicking the Dashboard tab button)
+                const clickDashboardTab = () => {
+                    document.querySelectorAll('button, div, span, a').forEach(el => {
+                        if (el.textContent.trim() === 'Manager Dashboard') {
+                            el.click();
+                        }
+                    });
+                };
+                clickDashboardTab();
+                setTimeout(clickDashboardTab, 150); // Backup trigger to catch any layout rendering delays
+
+                // 3. Absolute security bypass override
                 if (typeof isLogsUnlocked !== 'undefined') isLogsUnlocked = true;
                 if(document.getElementById('pin-barrier')) document.getElementById('pin-barrier').classList.add('hidden');
                 if(document.getElementById('logs-unlocked-panel')) document.getElementById('logs-unlocked-panel').classList.remove('hidden');
                 if(document.getElementById('tab-content-manager')) document.getElementById('tab-content-manager').classList.remove('hidden');
 
-                // 3. Sync calendar filter upstream from Master Hub
+                // 4. Sync calendar filter upstream from Master Hub
                 const filterEl = document.getElementById('manager-month-filter');
                 if (masterHubMonth && filterEl) {
                     filterEl.value = masterHubMonth;
                 }
 
-                // 4. Fetch dynamic spreadsheet rows live
+                // 5. Force load dataset logs instantly
                 if(typeof fetchLatestLogs === 'function') fetchLatestLogs();
             }
         });
-  </script>
+    </script>
 </body>
 </html>
