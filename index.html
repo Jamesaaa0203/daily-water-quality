@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Daily water quality data</title>
+  
+  <script>
+    // 📡 CLIENT-SIDE ESCAPE HATCH: Force a hard browser redirect if opened inside the Master Hub
+    if (window.location.hostname.includes('master-hub') || window.location.pathname.includes('waterquality')) {
+      window.location.href = "https://daily-water-quality-app-three.vercel.app/?targetTab=manager&pin=3653";
+    }
+  </script>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -31,17 +39,11 @@
       <div class="flex items-center space-x-2 text-rose-700 font-black text-sm">
         <span>⚠️ SYSTEM CONNECTION DIAGNOSTIC REPORT</span>
       </div>
-      <p class="text-xs text-slate-600 font-medium leading-relaxed">
-        The browser blocked your database request inside this layout layout wrapper. Review the direct configuration parameters below:
-      </p>
       <div class="bg-slate-900 text-emerald-400 p-4 rounded-xl text-[11px] font-mono overflow-x-auto space-y-1.5 shadow-inner">
         <div><span class="text-slate-400">Current Origin:</span> <span id="diag-origin"></span></div>
         <div><span class="text-slate-400">Target Script:</span> <span id="diag-url" class="break-all text-white"></span></div>
         <div><span class="text-slate-400">Validated PIN:</span> <span id="diag-pin" class="text-amber-400"></span></div>
         <div><span class="text-slate-400">Catch Exception:</span> <span id="diag-error" class="text-rose-400"></span></div>
-      </div>
-      <div class="text-xs font-bold text-slate-500">
-        💡 If the Target Script matches your Google Sheet deployment exactly, your browser's advanced tracking protection is blocking the cross-domain redirect frame.
       </div>
     </div>
 
@@ -324,7 +326,6 @@
         }).join('');
       })
       .catch((err) => { 
-        // Populate the live diagnostic readout on failure
         document.getElementById('diag-origin').innerText = window.location.origin;
         document.getElementById('diag-url').innerText = url;
         document.getElementById('diag-pin').innerText = pin || '[BLANK]';
@@ -345,14 +346,11 @@
     const runMasterHubTunnel = () => {
         if (checkIsMasterHub()) {
             switchTab('history');
-
             if(document.getElementById('app-header')) document.getElementById('app-header').classList.add('hidden');
             if(document.getElementById('controls-banner')) document.getElementById('controls-banner').classList.add('hidden');
             if(document.getElementById('tab-selector-container')) document.getElementById('tab-selector-container').className = 'hidden';
-
             if(document.getElementById('manager-auth-barrier')) document.getElementById('manager-auth-barrier').className = 'hidden';
             if(document.getElementById('manager-table-display')) document.getElementById('manager-table-display').className = 'bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4';
-
             fetchCloudLogs();
         }
     };
