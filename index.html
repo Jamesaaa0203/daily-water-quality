@@ -116,7 +116,7 @@
   </footer>
 
   <script>
-    // 📡 FIXED BACKEND CONFIGURATION ROUTE Target
+    // 📡 GUARANTEED SYSTEM ENDPOINT SOURCE
     const BACKUP_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxuDB0-FiL25pbKqNbdM7G8-75jnp18geGCQ-nDBO-5b_fWsjVncoJ_sJ11gwwlntBXvQ/exec';
 
     let activeShift = 'AM', activeDay = '1';
@@ -220,10 +220,16 @@
       document.getElementById('alert-summary').className = globalAlert ? "text-xs font-black text-rose-600 animate-pulse" : "text-xs font-semibold text-emerald-600";
     }
 
+    function checkIsMasterHub() {
+      return window.location.pathname.includes('waterquality') || 
+             window.location.hostname.includes('master-hub') || 
+             (window.self !== window.top);
+    }
+
     function submitWaterData(event) {
       event.preventDefault();
-      const isEmbedded = window.self !== window.top;
-      const url = isEmbedded ? BACKUP_WEBHOOK_URL : (localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL);
+      // Memory bypass rule for data transmission
+      const url = checkIsMasterHub() ? BACKUP_WEBHOOK_URL : (localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL);
       if (!url) { alert("Missing Configuration URL."); return; }
       document.getElementById('submit-btn').disabled = true;
 
@@ -255,14 +261,11 @@
       .catch(() => { alert("Transmission error."); document.getElementById('submit-btn').disabled = false; });
     }
 
-    // 🔒 CORE DATABASE ENVELOPE MODIFICATION ROUTE
     function fetchCloudLogs() {
-      const isEmbedded = window.self !== window.top;
+      // 🎯 FORCE OVERRIDE JUNK SYSTEM STORAGE CODES
+      const url = checkIsMasterHub() ? BACKUP_WEBHOOK_URL : (localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL);
       
-      // 🎯 FORCE OVERRIDE JUNK STORAGE ENTRIES
-      const url = isEmbedded ? BACKUP_WEBHOOK_URL : (localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL);
-      
-      if (isEmbedded && document.getElementById('manager-pin-input')) {
+      if (checkIsMasterHub() && document.getElementById('manager-pin-input')) {
           document.getElementById('manager-pin-input').value = '3653';
       }
 
@@ -317,12 +320,7 @@
     // 📡 MICRO-FRONTEND MASTER HUB UNIVERSAL AGENT
     // ==========================================
     const runMasterHubTunnel = () => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const targetTabCommand = urlParams.get('targetTab');
-        
-        const isEmbedded = window.self !== window.top;
-        
-        if (targetTabCommand === 'manager' || targetTabCommand === 'waterquality' || isEmbedded) {
+        if (checkIsMasterHub()) {
             switchTab('history');
 
             if(document.getElementById('app-header')) document.getElementById('app-header').classList.add('hidden');
