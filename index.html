@@ -286,42 +286,30 @@
       document.getElementById('tab-history').className = tabId === 'history' ? 'py-2 rounded-xl text-xs font-black bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-xl text-xs font-black text-slate-500';
     }
     // ==========================================
-        // 📡 MICRO-FRONTEND MASTER HUB TUNNEL AGENT
+        // 📡 MICRO-FRONTEND MASTER HUB UNIVERSAL AGENT
         // ==========================================
         const runMasterHubTunnel = () => {
             const urlParams = new URLSearchParams(window.location.search);
             const targetTabCommand = urlParams.get('targetTab');
             const masterHubMonth = urlParams.get('month');
             
-            // FORCE EMBED MODE: True if query parameter matches OR if page is trapped inside Master Hub's iframe wrapper
+            // Auto-detects if the app is embedded inside your Master Hub frame layout
             const isEmbedded = window.self !== window.top;
             
             if (targetTabCommand === 'manager' || targetTabCommand === 'waterquality' || isEmbedded) {
                 
-                // 1. Cleanly strip standalone worker headers
+                // 1. Hide standalone elements
                 if(document.getElementById('app-header')) document.getElementById('app-header').classList.add('hidden');
                 if(document.querySelector('section')) document.querySelector('section').classList.add('hidden'); 
                 if(document.getElementById('nav-frame')) document.getElementById('nav-frame').classList.add('hidden'); 
 
-                // 2. High-Speed Polling Click Engine (Checks every 50ms until tab button renders)
-                let clickAttempts = 0;
-                const autoClicker = setInterval(() => {
-                    clickAttempts++;
-                    let buttonFound = false;
-                    
-                    document.querySelectorAll('button, div, span, a').forEach(el => {
-                        const text = el.textContent.trim().toLowerCase();
-                        if (text === 'manager dashboard' || text === 'manager' || text === 'dashboard') {
-                            el.click();
-                            buttonFound = true;
-                        }
-                    });
-                    
-                    // Stop searching once button is clicked or after 3 seconds limit
-                    if (buttonFound || clickAttempts > 60) {
-                        clearInterval(autoClicker);
+                // 2. UNIVERSAL WILDCARD CLEANUP (Hides all entry forms so they can't block the dashboard)
+                document.querySelectorAll('form').forEach(form => form.classList.add('hidden'));
+                document.querySelectorAll('[id^="tab-content-"]').forEach(el => {
+                    if (el.id !== 'tab-content-manager') {
+                        el.classList.add('hidden');
                     }
-                }, 50);
+                });
 
                 // 3. Absolute security bypass override
                 if (typeof isLogsUnlocked !== 'undefined') isLogsUnlocked = true;
@@ -329,18 +317,23 @@
                 if(document.getElementById('logs-unlocked-panel')) document.getElementById('logs-unlocked-panel').classList.remove('hidden');
                 if(document.getElementById('tab-content-manager')) document.getElementById('tab-content-manager').classList.remove('hidden');
 
-                // 4. Sync calendar filter upstream from Master Hub
+                // 4. Force look for a native tab switching routine if click operations fail
+                if (typeof switchTab === 'function') {
+                    try { switchTab('manager'); } catch(e) {}
+                }
+
+                // 5. Sync calendar filter upstream from Master Hub
                 const filterEl = document.getElementById('manager-month-filter');
                 if (masterHubMonth && filterEl) {
                     filterEl.value = masterHubMonth;
                 }
 
-                // 5. Force load database rows instantly
+                // 6. Force load database rows instantly
                 if(typeof fetchLatestLogs === 'function') fetchLatestLogs();
             }
         };
 
-        // Run immediately and attach to listeners to guarantee it executes regardless of loading speeds
+        // Execution triggers to guarantee operation at maximum speed
         runMasterHubTunnel();
         window.addEventListener('load', runMasterHubTunnel);
         document.addEventListener('DOMContentLoaded', runMasterHubTunnel);
