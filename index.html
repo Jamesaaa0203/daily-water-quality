@@ -116,8 +116,8 @@
   </footer>
 
   <script>
-    // ⚠️ PASTE YOUR ACTUAL GOOGLE EXEC WEBHOOK URL BETWEEN THE SINGLE QUOTES BELOW:
-    const BACKUP_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxuDB0-FiL25pbKqNbdM7G8-75jnpl8geGCQ-nDBO-5b_fWsjVncoJ_sJ11gwwlntBXvQ/exec';
+    // 📡 HARDCODED PRODUCTION FALLBACK TARGETS
+    const BACKUP_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxuDB0-FiL25pbKqNbdM7G8-75jnp18geGCQ-nDBO-5b_fWsjVncoJ_sJ11gwwlntBXvQ/exec';
 
     let activeShift = 'AM', activeDay = '1';
     const limits = { do: { min: 5.0 }, temp: { min: 28.0, max: 32.0 }, salinity: { min: 32.0, max: 36.0 }, ph: { min: 8.1, max: 8.5 } };
@@ -222,8 +222,9 @@
 
     function submitWaterData(event) {
       event.preventDefault();
-      const url = localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL;
-      if (!url || url === 'YOUR_GOOGLE_EXEC_URL_HERE') { alert("Missing Configuration URL."); return; }
+      const isEmbedded = window.self !== window.top;
+      const url = isEmbedded ? BACKUP_WEBHOOK_URL : (localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL);
+      if (!url) { alert("Missing Configuration URL."); return; }
       document.getElementById('submit-btn').disabled = true;
 
       const payload = {
@@ -254,10 +255,18 @@
       .catch(() => { alert("Transmission error."); document.getElementById('submit-btn').disabled = false; });
     }
 
+    // ⚡ FULLY AUTONOMOUS FORCED OVERRIDE BYPASS ENGINE
     function fetchCloudLogs() {
-      const url = localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL;
+      const isEmbedded = window.self !== window.top;
+      const url = isEmbedded ? BACKUP_WEBHOOK_URL : (localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL);
+      
+      // Force concrete PIN verification assignment
+      if (isEmbedded && document.getElementById('manager-pin-input')) {
+          document.getElementById('manager-pin-input').value = '3653';
+      }
+
       const pin = document.getElementById('manager-pin-input').value.trim();
-      if (!url || url === 'YOUR_GOOGLE_EXEC_URL_HERE') { alert("Please configure the Webhook URL."); return; }
+      if (!url) { alert("Please configure the Webhook URL."); return; }
 
       fetch(url + '?pin=' + encodeURIComponent(pin))
       .then(res => res.json())
@@ -310,17 +319,14 @@
         const urlParams = new URLSearchParams(window.location.search);
         const targetTabCommand = urlParams.get('targetTab');
         
-        // 💡 FIXED HERE: Hardcoded 3653 as a permanent hardware fallback passcode
-        const passPin = urlParams.get('pin') || '3653'; 
-        
         const isEmbedded = window.self !== window.top;
         
         if (targetTabCommand === 'manager' || targetTabCommand === 'waterquality' || isEmbedded) {
             
-            // 1. Route to the history logs panel directly
+            // 1. Route to history instantly
             switchTab('history');
 
-            // 2. Clear visual noise by hiding tabs and worker form layouts
+            // 2. Hide worker container views completely
             if(document.getElementById('app-header')) document.getElementById('app-header').classList.add('hidden');
             if(document.getElementById('controls-banner')) document.getElementById('controls-banner').classList.add('hidden');
             if(document.getElementById('tab-selector-container')) document.getElementById('tab-selector-container').className = 'hidden';
@@ -329,9 +335,9 @@
             if(document.getElementById('manager-auth-barrier')) document.getElementById('manager-auth-barrier').className = 'hidden';
             if(document.getElementById('manager-table-display')) document.getElementById('manager-table-display').className = 'bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4';
 
-            // 4. Force inject password straight into verification input container
+            // 4. Force inject target passcode directly
             if (document.getElementById('manager-pin-input')) {
-                document.getElementById('manager-pin-input').value = passPin;
+                document.getElementById('manager-pin-input').value = '3653';
             }
 
             // 5. Fire core cloud data fetch engine directly
