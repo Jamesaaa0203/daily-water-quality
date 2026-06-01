@@ -309,7 +309,9 @@
     const runMasterHubTunnel = () => {
         const urlParams = new URLSearchParams(window.location.search);
         const targetTabCommand = urlParams.get('targetTab');
-        const passPin = urlParams.get('pin') || ''; 
+        
+        // 💡 FIXED HERE: Hardcoded 3653 as a permanent hardware fallback passcode
+        const passPin = urlParams.get('pin') || '3653'; 
         
         const isEmbedded = window.self !== window.top;
         
@@ -327,8 +329,8 @@
             if(document.getElementById('manager-auth-barrier')) document.getElementById('manager-auth-barrier').className = 'hidden';
             if(document.getElementById('manager-table-display')) document.getElementById('manager-table-display').className = 'bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4';
 
-            // 4. Pass passcodes down to native element to ensure verification is fully authenticated
-            if (passPin && document.getElementById('manager-pin-input')) {
+            // 4. Force inject password straight into verification input container
+            if (document.getElementById('manager-pin-input')) {
                 document.getElementById('manager-pin-input').value = passPin;
             }
 
