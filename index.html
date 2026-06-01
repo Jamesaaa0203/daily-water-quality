@@ -27,6 +27,24 @@
 
   <main class="flex-1 max-w-5xl w-full mx-auto p-4 space-y-6">
 
+    <div id="diagnostic-error-board" class="hidden bg-rose-50 border-2 border-rose-200 p-5 rounded-3xl space-y-3 animate-fade">
+      <div class="flex items-center space-x-2 text-rose-700 font-black text-sm">
+        <span>⚠️ SYSTEM CONNECTION DIAGNOSTIC REPORT</span>
+      </div>
+      <p class="text-xs text-slate-600 font-medium leading-relaxed">
+        The browser blocked your database request inside this layout layout wrapper. Review the direct configuration parameters below:
+      </p>
+      <div class="bg-slate-900 text-emerald-400 p-4 rounded-xl text-[11px] font-mono overflow-x-auto space-y-1.5 shadow-inner">
+        <div><span class="text-slate-400">Current Origin:</span> <span id="diag-origin"></span></div>
+        <div><span class="text-slate-400">Target Script:</span> <span id="diag-url" class="break-all text-white"></span></div>
+        <div><span class="text-slate-400">Validated PIN:</span> <span id="diag-pin" class="text-amber-400"></span></div>
+        <div><span class="text-slate-400">Catch Exception:</span> <span id="diag-error" class="text-rose-400"></span></div>
+      </div>
+      <div class="text-xs font-bold text-slate-500">
+        💡 If the Target Script matches your Google Sheet deployment exactly, your browser's advanced tracking protection is blocking the cross-domain redirect frame.
+      </div>
+    </div>
+
     <div id="tab-selector-container" class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm max-w-sm">
       <button onclick="switchTab('entry')" id="tab-entry" class="py-2 rounded-xl text-xs font-black transition-all bg-emerald-600 text-white shadow-sm">Data Entry</button>
       <button onclick="switchTab('history')" id="tab-history" class="py-2 rounded-xl text-xs font-black transition-all text-slate-500 hover:text-slate-800">Manager Dashboard</button>
@@ -116,7 +134,6 @@
   </footer>
 
   <script>
-    // 📡 GUARANTEED SYSTEM ENDPOINT SOURCE
     const BACKUP_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxuDB0-FiL25pbKqNbdM7G8-75jnp18geGCQ-nDBO-5b_fWsjVncoJ_sJ11gwwlntBXvQ/exec';
 
     let activeShift = 'AM', activeDay = '1';
@@ -129,6 +146,12 @@
       "4": { front: [16, 17, 19], middle: [37, 38, 39, 40], back: [59, 61, 63, 65, 67] },
       "5": { front: [20, 21, 22], middle: [41, 42, 43], back: [69, 73, 75, 77, 79] }
     };
+
+    function checkIsMasterHub() {
+      return window.location.pathname.includes('waterquality') || 
+             window.location.hostname.includes('master-hub') || 
+             (window.self !== window.top);
+    }
 
     window.onload = function() {
       document.getElementById('date-display').innerText = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
@@ -220,15 +243,8 @@
       document.getElementById('alert-summary').className = globalAlert ? "text-xs font-black text-rose-600 animate-pulse" : "text-xs font-semibold text-emerald-600";
     }
 
-    function checkIsMasterHub() {
-      return window.location.pathname.includes('waterquality') || 
-             window.location.hostname.includes('master-hub') || 
-             (window.self !== window.top);
-    }
-
     function submitWaterData(event) {
       event.preventDefault();
-      // Memory bypass rule for data transmission
       const url = checkIsMasterHub() ? BACKUP_WEBHOOK_URL : (localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL);
       if (!url) { alert("Missing Configuration URL."); return; }
       document.getElementById('submit-btn').disabled = true;
@@ -262,7 +278,6 @@
     }
 
     function fetchCloudLogs() {
-      // 🎯 FORCE OVERRIDE JUNK SYSTEM STORAGE CODES
       const url = checkIsMasterHub() ? BACKUP_WEBHOOK_URL : (localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL);
       
       if (checkIsMasterHub() && document.getElementById('manager-pin-input')) {
@@ -270,15 +285,18 @@
       }
 
       const pin = document.getElementById('manager-pin-input').value.trim();
-      if (!url) { alert("Please configure the Webhook URL."); return; }
 
       fetch(url + '?pin=' + encodeURIComponent(pin))
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) throw new Error("HTTP Status Connection Code " + res.status);
+        return res.json();
+      })
       .then(data => {
         if (data.error) {
           alert(data.error);
           return;
         }
+        document.getElementById('diagnostic-error-board').classList.add('hidden');
         document.getElementById('manager-auth-barrier').className = 'hidden';
         document.getElementById('manager-table-display').className = 'bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4';
         
@@ -305,7 +323,15 @@
           </tr>`;
         }).join('');
       })
-      .catch(() => { alert("Error connecting to database. Verify your secret key or password."); });
+      .catch((err) => { 
+        // Populate the live diagnostic readout on failure
+        document.getElementById('diag-origin').innerText = window.location.origin;
+        document.getElementById('diag-url').innerText = url;
+        document.getElementById('diag-pin').innerText = pin || '[BLANK]';
+        document.getElementById('diag-error').innerText = err.message || err;
+        document.getElementById('diagnostic-error-board').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     }
 
     function switchTab(tabId) {
@@ -316,9 +342,6 @@
       document.getElementById('tab-history').className = tabId === 'history' ? 'py-2 rounded-xl text-xs font-black bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-xl text-xs font-black text-slate-500';
     }
 
-    // ==========================================
-    // 📡 MICRO-FRONTEND MASTER HUB UNIVERSAL AGENT
-    // ==========================================
     const runMasterHubTunnel = () => {
         if (checkIsMasterHub()) {
             switchTab('history');
@@ -329,10 +352,6 @@
 
             if(document.getElementById('manager-auth-barrier')) document.getElementById('manager-auth-barrier').className = 'hidden';
             if(document.getElementById('manager-table-display')) document.getElementById('manager-table-display').className = 'bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4';
-
-            if (document.getElementById('manager-pin-input')) {
-                document.getElementById('manager-pin-input').value = '3653';
-            }
 
             fetchCloudLogs();
         }
