@@ -288,28 +288,40 @@
     // ==========================================
         // 📡 MICRO-FRONTEND MASTER HUB TUNNEL AGENT
         // ==========================================
-        document.addEventListener('DOMContentLoaded', () => {
+        const runMasterHubTunnel = () => {
             const urlParams = new URLSearchParams(window.location.search);
             const targetTabCommand = urlParams.get('targetTab');
             const masterHubMonth = urlParams.get('month');
-
-            if (targetTabCommand === 'manager' || targetTabCommand === 'waterquality') {
+            
+            // FORCE EMBED MODE: True if query parameter matches OR if page is trapped inside Master Hub's iframe wrapper
+            const isEmbedded = window.self !== window.top;
+            
+            if (targetTabCommand === 'manager' || targetTabCommand === 'waterquality' || isEmbedded) {
                 
-                // 1. Hide standalone worker elements
+                // 1. Cleanly strip standalone worker headers
                 if(document.getElementById('app-header')) document.getElementById('app-header').classList.add('hidden');
                 if(document.querySelector('section')) document.querySelector('section').classList.add('hidden'); 
                 if(document.getElementById('nav-frame')) document.getElementById('nav-frame').classList.add('hidden'); 
 
-                // 2. Bulletproof Virtual Click Engine (Simulates clicking the Dashboard tab button)
-                const clickDashboardTab = () => {
+                // 2. High-Speed Polling Click Engine (Checks every 50ms until tab button renders)
+                let clickAttempts = 0;
+                const autoClicker = setInterval(() => {
+                    clickAttempts++;
+                    let buttonFound = false;
+                    
                     document.querySelectorAll('button, div, span, a').forEach(el => {
-                        if (el.textContent.trim() === 'Manager Dashboard') {
+                        const text = el.textContent.trim().toLowerCase();
+                        if (text === 'manager dashboard' || text === 'manager' || text === 'dashboard') {
                             el.click();
+                            buttonFound = true;
                         }
                     });
-                };
-                clickDashboardTab();
-                setTimeout(clickDashboardTab, 150); // Backup trigger to catch any layout rendering delays
+                    
+                    // Stop searching once button is clicked or after 3 seconds limit
+                    if (buttonFound || clickAttempts > 60) {
+                        clearInterval(autoClicker);
+                    }
+                }, 50);
 
                 // 3. Absolute security bypass override
                 if (typeof isLogsUnlocked !== 'undefined') isLogsUnlocked = true;
@@ -323,10 +335,15 @@
                     filterEl.value = masterHubMonth;
                 }
 
-                // 5. Force load dataset logs instantly
+                // 5. Force load database rows instantly
                 if(typeof fetchLatestLogs === 'function') fetchLatestLogs();
             }
-        });
+        };
+
+        // Run immediately and attach to listeners to guarantee it executes regardless of loading speeds
+        runMasterHubTunnel();
+        window.addEventListener('load', runMasterHubTunnel);
+        document.addEventListener('DOMContentLoaded', runMasterHubTunnel);
     </script>
 </body>
 </html>
