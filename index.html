@@ -344,7 +344,7 @@
             if (!isNaN(d.getTime())) {
               const yyyy = d.getFullYear();
               const mm = String(d.getMonth() + 1).padStart(2, '0');
-              return \`\${yyyy}-\${mm}\` === filterVal;
+              return `${yyyy}-${mm}` === filterVal;
             }
           } catch(e) {}
           return String(log.date || '').startsWith(filterVal);
@@ -352,7 +352,7 @@
       }
       const container = document.getElementById('history-rows-container');
       if (!filtered || filtered.length === 0) {
-        container.innerHTML = \`<tr><td colspan="7" class="text-center py-6 text-slate-400">No records found for this month.</td></tr>\`;
+        container.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400">No records found for this month.</td></tr>`;
         return;
       }
       container.innerHTML = filtered.map(log => {
@@ -360,16 +360,16 @@
         if(log.section.toLowerCase() === 'front') krSection = '전면부 (Front)';
         else if(log.section.toLowerCase() === 'middle') krSection = '중간부 (Middle)';
         else if(log.section.toLowerCase() === 'back') krSection = '후면부 (Back)';
-        return \`
+        return `
         <tr class="border-b border-slate-200 hover:bg-slate-100/50 odd:bg-slate-50/10 text-sm font-bold text-slate-800">
-          <td class="px-4 py-3.5 font-extrabold text-slate-900">\${log.date}</td>
-          <td class="px-2 py-3.5"><span class="\${log.shift === 'AM' ? 'text-amber-800 bg-amber-50 border-amber-200' : 'text-blue-800 bg-blue-50 border-blue-200'} border px-2.5 py-1 rounded text-xs font-black">\${log.shift}</span></td>
-          <td class="px-2 py-3.5 text-slate-700 font-extrabold">\${krSection}</td>
-          <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-teal-50/40">\${log.do}</td>
-          <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-amber-50/40">\${log.temp}</td>
-          <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-blue-50/40">\${log.salinity}</td>
-          <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-slate-50/40">\${log.ph}</td>
-        </tr>\`;
+          <td class="px-4 py-3.5 font-extrabold text-slate-900">${log.date}</td>
+          <td class="px-2 py-3.5"><span class="${log.shift === 'AM' ? 'text-amber-800 bg-amber-50 border-amber-200' : 'text-blue-800 bg-blue-50 border-blue-200'} border px-2.5 py-1 rounded text-xs font-black">${log.shift}</span></td>
+          <td class="px-2 py-3.5 text-slate-700 font-extrabold">${krSection}</td>
+          <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-teal-50/40">${log.do}</td>
+          <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-amber-50/40">${log.temp}</td>
+          <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-blue-50/40">${log.salinity}</td>
+          <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-slate-50/40">${log.ph}</td>
+        </tr>`;
       }).join('');
     }
 
