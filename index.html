@@ -247,7 +247,7 @@
 
     function submitWaterData(event) {
       event.preventDefault();
-      const url = checkIsMasterHub() ? BACKUP_WEBHOOK_URL : (localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL);
+      const url = localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL;
       if (!url) { alert("Missing Configuration URL."); return; }
       document.getElementById('submit-btn').disabled = true;
 
@@ -280,7 +280,7 @@
     }
 
     function fetchCloudLogs() {
-      const url = checkIsMasterHub() ? BACKUP_WEBHOOK_URL : (localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL);
+      const url = localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL;
       
       // FIX: Read PIN from URL param first (?pin=XXXX), then fall back to input field
       const params = new URLSearchParams(window.location.search);
