@@ -16,6 +16,15 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
 
+  <!-- Back button shown only in manager tunnel mode -->
+  <div id="manager-back-bar" class="hidden sticky top-0 z-50 bg-blue-600 text-white px-4 py-3 flex items-center justify-between shadow-md">
+    <button onclick="window.location.href='https://aquaculture-master-hub.vercel.app'" class="flex items-center space-x-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"></path></svg>
+      <span class="text-sm font-black uppercase tracking-wide">Back to Abalone Ops</span>
+    </button>
+    <span class="text-xs font-bold opacity-70 uppercase tracking-wider">Manager View</span>
+  </div>
+
   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3" id="app-header">
     <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
       <div class="flex items-center space-x-2.5">
@@ -354,7 +363,8 @@
     const runMasterHubTunnel = () => {
         if (checkIsMasterHub()) {
             switchTab('history');
-            if(document.getElementById('app-header')) document.getElementById('app-header').classList.add('hidden');
+            if(document.getElementById('manager-back-bar')) document.getElementById('manager-back-bar').classList.remove('hidden');
+        if(document.getElementById('app-header')) document.getElementById('app-header').classList.add('hidden');
             if(document.getElementById('controls-banner')) document.getElementById('controls-banner').classList.add('hidden');
             if(document.getElementById('tab-selector-container')) document.getElementById('tab-selector-container').className = 'hidden';
             if(document.getElementById('manager-auth-barrier')) document.getElementById('manager-auth-barrier').className = 'hidden';
