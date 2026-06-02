@@ -3,6 +3,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Daily water quality data</title>
   
@@ -109,12 +112,18 @@
       </div>
 
       <div id="manager-table-display" class="hidden bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-        <div class="flex justify-between items-center border-b pb-3">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-3 gap-3">
           <div>
             <h3 class="text-lg font-black text-slate-900">수질 종합 기록부</h3>
             <p id="history-status" class="text-xs text-emerald-600 font-bold">실시간 마스터 데이터베이스 연동됨 ✓ <span class="text-slate-400 block font-medium mt-0.5">Live Master Database Synced ✓</span></p>
           </div>
-          <button onclick="fetchCloudLogs()" class="text-xs sm:text-sm font-bold text-blue-600 bg-blue-50 px-4 py-2 rounded-xl border border-blue-100 hover:bg-blue-100 transition-all">🔄 새로고침 <span class="text-[10px] block font-normal text-blue-400">Refresh Cloud</span></button>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl shadow-sm">
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">조회 월</span>
+              <input type="month" id="wq-month-filter" onchange="renderFilteredLogs()" class="bg-transparent text-xs font-bold text-slate-700 outline-none cursor-pointer">
+            </div>
+            <button onclick="fetchCloudLogs()" class="text-xs sm:text-sm font-bold text-blue-600 bg-blue-50 px-4 py-2 rounded-xl border border-blue-100 hover:bg-blue-100 transition-all">🔄 새로고침 <span class="text-[10px] block font-normal text-blue-400">Refresh Cloud</span></button>
+          </div>
         </div>
         <div class="overflow-x-auto border border-slate-200 rounded-2xl shadow-inner">
           <table class="w-full text-left border-collapse min-w-[650px]">
@@ -144,6 +153,7 @@
     const BACKUP_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxuDB0-FiL25pbKqNbdM7G8-75jnp18geGCQ-nDBO-5b_fWsjVncoJ_sJ11gwwlntBXvQ/exec';
 
     let activeShift = 'AM', activeDay = '1';
+    let cachedLogs = [];
     const limits = { do: { min: 5.0 }, temp: { min: 28.0, max: 32.0 }, salinity: { min: 32.0, max: 36.0 }, ph: { min: 8.1, max: 8.5 } };
     
     const schedule = {
@@ -317,29 +327,8 @@
         document.getElementById('diagnostic-error-board').classList.add('hidden');
         document.getElementById('manager-auth-barrier').className = 'hidden';
         document.getElementById('manager-table-display').className = 'bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4';
-        
-        const container = document.getElementById('history-rows-container');
-        if (data.length === 0) {
-          container.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400">Master logs are empty.</td></tr>`;
-          return;
-        }
-        container.innerHTML = data.map(log => {
-          let krSection = log.section;
-          if(log.section.toLowerCase() === 'front') krSection = '전면부 (Front)';
-          else if(log.section.toLowerCase() === 'middle') krSection = '중간부 (Middle)';
-          else if(log.section.toLowerCase() === 'back') krSection = '후면부 (Back)';
-
-          return `
-          <tr class="border-b border-slate-200 hover:bg-slate-100/50 odd:bg-slate-50/10 text-sm font-bold text-slate-800">
-            <td class="px-4 py-3.5 font-extrabold text-slate-900">${log.date}</td>
-            <td class="px-2 py-3.5"><span class="${log.shift === 'AM' ? 'text-amber-800 bg-amber-50 border-amber-200' : 'text-blue-800 bg-blue-50 border-blue-200'} border px-2.5 py-1 rounded text-xs font-black">${log.shift}</span></td>
-            <td class="px-2 py-3.5 text-slate-700 font-extrabold">${krSection}</td>
-            <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-teal-50/40">${log.do}</td>
-            <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-amber-50/40">${log.temp}</td>
-            <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-blue-50/40">${log.salinity}</td>
-            <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-slate-50/40">${log.ph}</td>
-          </tr>`;
-        }).join('');
+        cachedLogs = data;
+        renderFilteredLogs();
       })
       .catch((err) => { 
         document.getElementById('diag-origin').innerText = window.location.origin;
@@ -349,6 +338,45 @@
         document.getElementById('diagnostic-error-board').classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
+    }
+
+    function renderFilteredLogs() {
+      const filterVal = document.getElementById('wq-month-filter') ? document.getElementById('wq-month-filter').value : '';
+      let filtered = cachedLogs;
+      if (filterVal) {
+        filtered = cachedLogs.filter(log => {
+          try {
+            const d = new Date(log.date);
+            if (!isNaN(d.getTime())) {
+              const yyyy = d.getFullYear();
+              const mm = String(d.getMonth() + 1).padStart(2, '0');
+              return \`\${yyyy}-\${mm}\` === filterVal;
+            }
+          } catch(e) {}
+          return String(log.date || '').startsWith(filterVal);
+        });
+      }
+      const container = document.getElementById('history-rows-container');
+      if (!filtered || filtered.length === 0) {
+        container.innerHTML = \`<tr><td colspan="7" class="text-center py-6 text-slate-400">No records found for this month.</td></tr>\`;
+        return;
+      }
+      container.innerHTML = filtered.map(log => {
+        let krSection = log.section;
+        if(log.section.toLowerCase() === 'front') krSection = '전면부 (Front)';
+        else if(log.section.toLowerCase() === 'middle') krSection = '중간부 (Middle)';
+        else if(log.section.toLowerCase() === 'back') krSection = '후면부 (Back)';
+        return \`
+        <tr class="border-b border-slate-200 hover:bg-slate-100/50 odd:bg-slate-50/10 text-sm font-bold text-slate-800">
+          <td class="px-4 py-3.5 font-extrabold text-slate-900">\${log.date}</td>
+          <td class="px-2 py-3.5"><span class="\${log.shift === 'AM' ? 'text-amber-800 bg-amber-50 border-amber-200' : 'text-blue-800 bg-blue-50 border-blue-200'} border px-2.5 py-1 rounded text-xs font-black">\${log.shift}</span></td>
+          <td class="px-2 py-3.5 text-slate-700 font-extrabold">\${krSection}</td>
+          <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-teal-50/40">\${log.do}</td>
+          <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-amber-50/40">\${log.temp}</td>
+          <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-blue-50/40">\${log.salinity}</td>
+          <td class="px-2 py-3.5 text-center font-black text-slate-950 text-base bg-slate-50/40">\${log.ph}</td>
+        </tr>\`;
+      }).join('');
     }
 
     function switchTab(tabId) {
@@ -361,6 +389,15 @@
 
     // FIX: runMasterHubTunnel now correctly fires when ?targetTab=manager is in the URL
     const runMasterHubTunnel = () => {
+        // Set month filter to current month by default
+        const now = new Date();
+        const defaultMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+        const monthEl = document.getElementById('wq-month-filter');
+        if (monthEl) {
+            const params = new URLSearchParams(window.location.search);
+            monthEl.value = params.get('month') || defaultMonth;
+        }
+
         if (checkIsMasterHub()) {
             switchTab('history');
             if(document.getElementById('manager-back-bar')) document.getElementById('manager-back-bar').classList.remove('hidden');
