@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,12 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Daily water quality data</title>
   
-  <script>
-    // 📡 CLIENT-SIDE ESCAPE HATCH: Force a hard browser redirect if opened inside the Master Hub
-    if (window.location.hostname.includes('master-hub') || window.location.pathname.includes('waterquality')) {
-      window.location.href = "https://daily-water-quality-app-three.vercel.app/?targetTab=manager&pin=3653";
-    }
-  </script>
+  <!-- REMOVED: Old escape hatch script that redirected to dead URL daily-water-quality-app-three.vercel.app -->
 
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -149,10 +145,14 @@
       "5": { front: [20, 21, 22], middle: [41, 42, 43], back: [69, 73, 75, 77, 79] }
     };
 
+    // FIX: Now also detects ?targetTab=manager in URL so manager auto-login works
+    // when navigating from the Master Hub Manager Dashboard
     function checkIsMasterHub() {
+      const params = new URLSearchParams(window.location.search);
       return window.location.pathname.includes('waterquality') || 
              window.location.hostname.includes('master-hub') || 
-             (window.self !== window.top);
+             (window.self !== window.top) ||
+             params.get('targetTab') === 'manager';
     }
 
     window.onload = function() {
@@ -282,11 +282,18 @@
     function fetchCloudLogs() {
       const url = checkIsMasterHub() ? BACKUP_WEBHOOK_URL : (localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL);
       
-      if (checkIsMasterHub() && document.getElementById('manager-pin-input')) {
-          document.getElementById('manager-pin-input').value = '3653';
+      // FIX: Read PIN from URL param first (?pin=XXXX), then fall back to input field
+      const params = new URLSearchParams(window.location.search);
+      const urlPin = params.get('pin');
+      const pinInput = document.getElementById('manager-pin-input');
+
+      if (urlPin && pinInput) {
+        pinInput.value = urlPin;
+      } else if (checkIsMasterHub() && pinInput) {
+        pinInput.value = '3653';
       }
 
-      const pin = document.getElementById('manager-pin-input').value.trim();
+      const pin = pinInput ? pinInput.value.trim() : (urlPin || '');
 
       fetch(url + '?pin=' + encodeURIComponent(pin))
       .then(res => {
@@ -343,6 +350,7 @@
       document.getElementById('tab-history').className = tabId === 'history' ? 'py-2 rounded-xl text-xs font-black bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-xl text-xs font-black text-slate-500';
     }
 
+    // FIX: runMasterHubTunnel now correctly fires when ?targetTab=manager is in the URL
     const runMasterHubTunnel = () => {
         if (checkIsMasterHub()) {
             switchTab('history');
