@@ -301,17 +301,11 @@
     function fetchCloudLogs() {
       const url = localStorage.getItem('wq_script_url') || BACKUP_WEBHOOK_URL;
       
-      // FIX: Read PIN from URL param first (?pin=XXXX), then fall back to input field
       const params = new URLSearchParams(window.location.search);
       const urlPin = params.get('pin');
       const pinInput = document.getElementById('manager-pin-input');
-
-      if (urlPin && pinInput) {
-        pinInput.value = urlPin;
-      } else if (checkIsMasterHub() && pinInput) {
-        pinInput.value = '3653';
-      }
-
+      if (urlPin && pinInput) pinInput.value = urlPin;
+      else if (checkIsMasterHub() && pinInput) pinInput.value = '3653';
       const pin = pinInput ? pinInput.value.trim() : (urlPin || '');
 
       fetch(url + '?pin=' + encodeURIComponent(pin))
