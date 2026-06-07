@@ -271,7 +271,7 @@
       document.getElementById('submit-btn').disabled = true;
 
       const payload = {
-        date: new Date().toLocaleDateString('en-US'),
+        date: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })(),
         time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
         shift: activeShift,
         sec_front_do: document.getElementById('avg-front-do').innerText,
