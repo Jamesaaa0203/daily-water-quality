@@ -2,6 +2,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+  /* Database link from the master app (?gasUrl=...), saved on this phone */
+  (function () {
+    try {
+      var u = new URLSearchParams(location.search).get('gasUrl');
+      if (u && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) localStorage.setItem('wq_script_url', u);
+    } catch (e) {}
+  })();
+</script>
   <meta charset="UTF-8">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
